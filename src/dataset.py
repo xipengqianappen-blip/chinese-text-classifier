@@ -107,7 +107,7 @@ def create_dataloaders(train_dataset, val_dataset, batch_size=16, num_workers=0)
         shuffle=True,
         num_workers=num_workers,
         pin_memory=True,
-        drop_last=True,
+        drop_last=False,  # 不丢弃最后一批，确保所有样本都参与训练
     )
     
     val_loader = DataLoader(

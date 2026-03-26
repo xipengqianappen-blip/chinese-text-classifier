@@ -67,8 +67,9 @@ class ChineseTextClassifier(nn.Module):
             token_type_ids=token_type_ids,
         )
         
-        # 取 [CLS] 标记的输出作为句子表示
-        pooled_output = outputs.last_hidden_state[:, 0, :]
+        # 使用 BERT 预训练的 pooler_output（<[BOS_never_used_51bce0c785ca2f68081bfa7d91973934]> 标记经过Tanh层的输出）
+        # pooler_output 已经包含了 <[BOS_never_used_51bce0c785ca2f68081bfa7d91973934]> token 的特征并经过非线性变换
+        pooled_output = outputs.pooler_output
         
         logits = self.classifier(pooled_output)
         return logits

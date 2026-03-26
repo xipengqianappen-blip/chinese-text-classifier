@@ -52,7 +52,8 @@ def train_one_epoch(model, dataloader, optimizer, scheduler, criterion, device, 
         if (step + 1) % grad_accum_steps == 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             optimizer.step()
-            scheduler.step()
+            if scheduler is not None:
+                scheduler.step()
             optimizer.zero_grad()
         
         # 统计指标
@@ -158,8 +159,9 @@ def main():
         weight_decay=0.01,
     )
     
-    # 学习率调度器
-    total_steps = len(train_loader) * args.epochs
+    # 学习率调度器：考虑梯度累积步数，实际优化步数为 (len(train_loader) // grad_accum_steps) * epochs
+    steps_per_epoch = len(train_loader) // args.grad_accum_steps
+    total_steps = steps_per_epoch * args.epochs
     scheduler = CosineAnnealingLR(optimizer, T_max=total_steps)
     
     # 训练循环
