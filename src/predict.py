@@ -34,7 +34,7 @@ def load_model(model_path, device):
     model = ChineseTextClassifier(num_classes=num_classes)
     checkpoint = torch.load(
         f"{model_path}/checkpoint.pt",
-        map_location=device,
+        map_location="cpu",
     )
     model.load_state_dict(checkpoint["model_state_dict"])
     model.to(device)
@@ -59,6 +59,14 @@ def predict(text, model, tokenizer, id2label, device, max_length=128):
         confidence: 置信度
         all_probs: 各类别概率字典
     """
+    # 输入验证
+    if text is None:
+        raise ValueError("输入文本不能为 None")
+    if not isinstance(text, str):
+        raise ValueError(f"输入文本必须是字符串类型，当前类型: {type(text)}")
+    if not text.strip():
+        raise ValueError("输入文本不能为空或仅包含空白字符")
+        
     # 编码文本
     encoding = tokenizer(
         text,
@@ -103,6 +111,21 @@ def predict_batch(texts, model, tokenizer, id2label, device, max_length=128):
     Returns:
         results: 预测结果列表
     """
+    # 输入验证
+    if texts is None:
+        raise ValueError("输入文本列表不能为 None")
+    if not isinstance(texts, (list, tuple)):
+        raise ValueError(f"输入必须是列表或元组类型，当前类型: {type(texts)}")
+    if len(texts) == 0:
+        raise ValueError("输入文本列表不能为空")
+    for i, text in enumerate(texts):
+        if text is None:
+            raise ValueError(f"第 {i} 个文本不能为 None")
+        if not isinstance(text, str):
+            raise ValueError(f"第 {i} 个文本必须是字符串类型，当前类型: {type(text)}")
+        if not text.strip():
+            raise ValueError(f"第 {i} 个文本不能为空或仅包含空白字符")
+        
     # 批量编码
     encoding = tokenizer(
         texts,

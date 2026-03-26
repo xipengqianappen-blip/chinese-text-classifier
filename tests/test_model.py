@@ -54,8 +54,8 @@ class TestChineseTextClassifier:
             
             assert output.shape == (4, n)
     
-    def test_freeze_layers(self):
-        """测试层冻结功能。"""
+    def test_freeze_layers_positive(self):
+        """测试 freeze_layers > 0 时层冻结功能。"""
         model = ChineseTextClassifier(freeze_layers=6)
         
         # 检查 embedding 被冻结
@@ -70,6 +70,29 @@ class TestChineseTextClassifier:
         # 检查分类头可训练
         for param in model.classifier.parameters():
             assert param.requires_grad, "分类头应该可训练"
+    
+    def test_freeze_layers_zero(self):
+        """测试 freeze_layers=0 时所有层都可训练。"""
+        model = ChineseTextClassifier(freeze_layers=0)
+        
+        # 检查 embedding 层应该可训练
+        for param in model.bert.embeddings.parameters():
+            assert param.requires_grad, "freeze_layers=0 时 Embedding 层应该可训练"
+        
+        # 检查 encoder 层应该可训练（随机抽查几层）
+        for i in [0, 5, 11]:  # 检查第0、5、11层
+            if i < len(model.bert.encoder.layer):
+                for param in model.bert.encoder.layer[i].parameters():
+                    assert param.requires_grad, f"freeze_layers=0 时第 {i} 层应该可训练"
+        
+        # 检查分类头可训练
+        for param in model.classifier.parameters():
+            assert param.requires_grad, "分类头应该可训练"
+    
+    def test_freeze_layers_negative_raises_error(self):
+        """测试 freeze_layers 为负值时抛出 ValueError。"""
+        with pytest.raises(ValueError, match="freeze_layers 必须是非负整数"):
+            ChineseTextClassifier(freeze_layers=-1)
     
     def test_dataset_length(self):
         """测试数据集长度。"""

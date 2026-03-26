@@ -87,4 +87,4 @@ text,label
 
 ## 许可证
 
-MIT
+MITpython src/predict.py --text "国足在世界杯预选赛中战胜对手，球迷欢呼雀跃"python src/predict.py --text "国足在世界杯预选赛中战胜对手，球迷欢呼雀跃"python src/predict.py --interactivepython src/predict.py --interactive

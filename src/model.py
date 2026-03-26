@@ -27,6 +27,10 @@ class ChineseTextClassifier(nn.Module):
     ):
         super(ChineseTextClassifier, self).__init__()
         
+        # 参数验证
+        if freeze_layers < 0:
+            raise ValueError(f"freeze_layers 必须是非负整数，当前值: {freeze_layers}")
+        
         # 加载预训练 BERT
         self.bert = BertModel.from_pretrained(model_name)
         hidden_size = self.bert.config.hidden_size  # 768

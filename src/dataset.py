@@ -93,22 +93,24 @@ def create_dataloaders(train_dataset, val_dataset, batch_size=16, num_workers=0)
     """创建 DataLoader。
     
     Args:
-        train_dataset: 训练数据集
+        train_dataset: 训练数据集（可为 None）
         val_dataset: 验证数据集
         batch_size: 批次大小
         num_workers: 数据加载线程数
         
     Returns:
-        train_loader, val_loader
+        train_loader, val_loader（如果 train_dataset 为 None，train_loader 也为 None）
     """
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=batch_size,
-        shuffle=True,
-        num_workers=num_workers,
-        pin_memory=True,
-        drop_last=True,
-    )
+    train_loader = None
+    if train_dataset is not None:
+        train_loader = DataLoader(
+            train_dataset,
+            batch_size=batch_size,
+            shuffle=True,
+            num_workers=num_workers,
+            pin_memory=True,
+            drop_last=True,
+        )
     
     val_loader = DataLoader(
         val_dataset,
